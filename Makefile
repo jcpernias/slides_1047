@@ -162,16 +162,12 @@ $(builddir)/inner-hdout-%-$(1).tex: $(builddir)/inner-hdout-%-$(1).org \
 endef
 $(foreach lang,$(LANGUAGES),$(eval $(call inner_rule,$(lang))))
 
-define hdout_all_rule
-.PRECIOUS: $(builddir)/hdout-all_$(subject_code)-$(1).tex
-$(builddir)/hdout_all_$(subject_code)-$(1).tex: \
-	$(rootdir)/hdout_all_$(subject_code)-$(1).org $(elisp_files) | $(builddir)
-	$(EMACS) $(emacs_loads) --visit=$$< \
-		--eval "(tobeamer (file-name-as-directory \"$(builddir)\"))"
-endef
-$(foreach lang,$(LANGUAGES),$(eval $(call hdout_all_rule,$(lang))))
-
 # dependencies for latex file
+# Emacs expands the included units when exporting the inner handout.
+$(depsdir)/unit-all_%.tex.d: $(rootdir)/unit-all_%.org $(rootdir)/Makefile \
+	$(pythondir)/makeorgdeps.py | $(depsdir)
+	$(MAKEORGDEPS) -o $@ -t $(builddir)/inner-hdout-all_$*.tex $<
+
 $(depsdir)/%.tex.d: $(rootdir)/%.org | $(depsdir)
 	$(MAKEORGDEPS) -o $@ -t $(builddir)/$*.tex $<
 
